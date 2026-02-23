@@ -31,9 +31,10 @@ io.on('connection', (socket) => {
         { id: socket.id, name: playerName, symbol: 'X' }
       ],
       gameState: Array(9).fill(''), // Empty board
-      currentTurn: 'X', // X always starts
+      currentTurn: 'X', // X always starts the first game
       gameOver: false,
-      winner: null
+      winner: null,
+      lastStarter: 'X' // Track who started the current/last game
     };
 
     // Join the socket room
@@ -147,7 +148,8 @@ io.on('connection', (socket) => {
       room.gameOver = true;
       io.to(roomCode).emit('game-over', {
         winner: null,
-        isDraw: true
+        isDraw: true,
+        lastStarter: room.lastStarter // Send who started this game
       });
       return;
     }
@@ -162,9 +164,29 @@ io.on('connection', (socket) => {
     const room = rooms[roomCode];
     if (!room) return;
 
+    // Determine who starts the next game based on previous game result
+    let nextStarter;
+    
+    if (room.winner) {
+      // Rule: Winner starts the next game
+      nextStarter = room.winner;
+      console.log(`Winner ${room.winner} starts next game`);
+    } else if (room.gameOver && room.lastStarter) {
+      // Rule: Draw - The player who DIDN'T start previous game goes first
+      nextStarter = room.lastStarter === 'X' ? 'O' : 'X';
+      console.log(`Draw game - switching from ${room.lastStarter} to ${nextStarter}`);
+    } else {
+      // Default: First game, X starts (or alternate if no clear result)
+      nextStarter = room.lastStarter === 'X' ? 'O' : 'X';
+      console.log(`Alternating turn: ${nextStarter} starts`);
+    }
+
+    // Store who is starting this game for next restart
+    room.lastStarter = nextStarter;
+    
     // Reset game state
     room.gameState = Array(9).fill('');
-    room.currentTurn = 'X';
+    room.currentTurn = nextStarter;
     room.gameOver = false;
     room.winner = null;
 
@@ -173,7 +195,7 @@ io.on('connection', (socket) => {
       currentTurn: room.currentTurn
     });
 
-    console.log(`Game restarted in room ${roomCode}`);
+    console.log(`Game restarted in room ${roomCode}, ${nextStarter} starts`);
   });
 
   // Handle player disconnect
