@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe Multiplayer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Room Setup Screen -->
+    <div id="room-setup" class="room-container">
+        <h1>Tic Tac Toe Multiplayer</h1>
+        <div class="setup-box">
+            <input type="text" id="player-name" placeholder="Enter your name" maxlength="15">
+            <div class="button-group">
+                <button id="create-room-btn" class="room-btn">Create Room</button>
+                <button id="join-room-btn" class="room-btn">Join Room</button>
+            </div>
+            <div id="join-room-input" class="hide">
+                <input type="text" id="room-code-input" placeholder="Enter room code" maxlength="6">
+                <button id="join-btn" class="room-btn">Join</button>
+            </div>
+            <div id="room-info" class="hide">
+                <p id="room-code-display"></p>
+                <p id="waiting-message">Waiting for opponent...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="hide">
+        <div class="msg-container hide">
+            <p id="msg">Winner</p>
+            <button id="new-btn">New Game</button>
+        </div>
+        
+        <h1>Tic Tac Toe</h1>
+        <div id="player-info">
+            <p id="player1-info"></p>
+            <p id="player2-info"></p>
+        </div>
+        <p id="turn-guide"></p>
+        
+        <div class="container">
+            <div class="game">
+                <button class="box" data-index="0"></button>
+                <button class="box" data-index="1"></button>
+                <button class="box" data-index="2"></button>
+                <button class="box" data-index="3"></button>
+                <button class="box" data-index="4"></button>
+                <button class="box" data-index="5"></button>
+                <button class="box" data-index="6"></button>
+                <button class="box" data-index="7"></button>
+                <button class="box" data-index="8"></button>
+            </div>
+        </div>      
+        <button id="reset-btn">Restart Game</button>
+    </div>
+
+    <!-- Socket.io Client Library -->
+    <script src="/socket.io/socket.io.js"></script>
+    <!-- Game Script -->
+    <script src="script.js"></script>
+</body>
+</html>
